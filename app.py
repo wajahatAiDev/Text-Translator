@@ -10,6 +10,8 @@ import asyncio
 import os
 
 load_dotenv()
+if "OPENAI_API_KEY" in st.secrets:
+    os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
 parser = StrOutputParser()
 model = ChatOpenAI(model='gpt-5.6-luna')
 
