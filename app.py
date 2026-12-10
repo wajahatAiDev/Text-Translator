@@ -5,6 +5,10 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate,PromptTemplate,HumanMessagePromptTemplate,SystemMessagePromptTemplate
 from langchain.messages import SystemMessage,HumanMessage
 
+import edge_tts
+import asyncio
+import os
+
 load_dotenv()
 parser = StrOutputParser()
 model = ChatOpenAI(model='gpt-5.6-luna')
@@ -153,14 +157,42 @@ text = st.text_area(
 # Translate button
 if st.button("Translate"):
     if text.strip():
-        result = chain.invoke({
+        st.session_state.result = chain.invoke({
             'source_language': source_language,
             'target_language': target_language,
             'query': text
         })
        
-        st.text_area(
-            "Translated Text",
-            value=result,
-            height=100
+st.text_area(
+    "Translated Text",
+    value=st.session_state.result,
+    height=100
+)
+    
+if "result" not in st.session_state:
+    st.session_state.result = ""
+language_voices = {
+    "English": "en-US-AriaNeural",
+    "Urdu": "ur-PK-UzmaNeural",
+    "Pashto": "ps-AF-LatifaNeural",
+    "Hindi": "hi-IN-SwaraNeural",
+    "Japanese": "ja-JP-NanamiNeural",
+    "Chinese": "zh-CN-XiaoxiaoNeural"
+}
+    
+if st.button("🔊 Speak"):
+    voice = language_voices[target_language]
+
+    async def generate_speech():
+        communicate = edge_tts.Communicate(
+            text=st.session_state.result,
+            voice=voice,
+            rate="-25%"
         )
+        await communicate.save("speech.mp3")
+
+    asyncio.run(generate_speech())
+
+    with open("speech.mp3", "rb") as audio:
+        st.audio(audio.read(), format="audio/mp3",autoplay=True)
+
