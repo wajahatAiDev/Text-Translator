@@ -10,6 +10,10 @@ import asyncio
 import os
 
 load_dotenv()
+# Initialize session state
+if "result" not in st.session_state:
+    st.session_state.result = ""
+
 if "OPENAI_API_KEY" in st.secrets:
     os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
 parser = StrOutputParser()
@@ -171,8 +175,6 @@ st.text_area(
     height=100
 )
     
-if "result" not in st.session_state:
-    st.session_state.result = ""
 language_voices = {
     "English": "en-US-AriaNeural",
     "Urdu": "ur-PK-UzmaNeural",
