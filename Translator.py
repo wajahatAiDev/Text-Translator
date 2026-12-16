@@ -7,6 +7,7 @@ from langchain.messages import SystemMessage,HumanMessage
 load_dotenv()
 parser = StrOutputParser()
 model = ChatOpenAI(model='gpt-5.6-luna')
+model2 = ChatOpenAI(model='gpt-5.6-luna')
 
 system = SystemMessage(content="""
 <translation_task>
@@ -109,11 +110,24 @@ prompt = ChatPromptTemplate([
 ])
 
 chain = prompt | model | parser
-message = "miss information"
-result = chain.invoke({'source_language':"English",'target_language':'Roman Urdu','query':message})
+message = "what is you name"
+result = chain.invoke({'source_language':"English",'target_language':'Urdu','query':message})
 print(result)
 
 # r = human.invoke({'source_language':"English",'target_language':'Urdu','query':message})
 # print(r.text)
+roman_prompt = PromptTemplate(
+    template="""You are an expert transliteration engine. Convert the given sentence from its original language into **Roman script**, using English (Latin) characters. Preserve the original language, pronunciation, meaning, and natural writing style. Do not translate the sentence.
+    <input>
+    <target_language>{target_language}</target_language>
+    <sentence>{sentence}</sentence>
+    </input>
 
-
+    <output>
+    Return only the romanized sentence. No explanations, translations, or additional text.
+    </output>"""
+)
+roman = True
+if roman:
+    ch = roman_prompt | model2 | parser
+    print(ch.invoke({'target_language':'Urdu','sentence':result}))

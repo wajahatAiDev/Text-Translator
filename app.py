@@ -14,10 +14,11 @@ load_dotenv()
 if "result" not in st.session_state:
     st.session_state.result = ""
 
-if "OPENAI_API_KEY" in st.secrets:
-    os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
+# if "OPENAI_API_KEY" in st.secrets:
+#     os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
 parser = StrOutputParser()
-model = ChatOpenAI(model='gpt-5.6-luna')
+model = ChatOpenAI(model='gpt-6-luna')
+model2 = ChatOpenAI(model='gpt-6-luna')
 
 system = SystemMessage(content="""
 <translation_task>
@@ -125,7 +126,7 @@ st.set_page_config(page_title="Text Translator", page_icon="🌐")
 st.title("🌐 Language Translator")
 
 # Language selection
-col1, col2 = st.columns(2)
+col1, col2 , col3 = st.columns(3)
 with col1:
     source_language = st.selectbox(
         "From Language",
@@ -139,7 +140,6 @@ with col1:
     ]
     )
 
-
 with col2:
     target_language = st.selectbox(
         "Translate To",
@@ -152,6 +152,19 @@ with col2:
     "Chinese"
     ]
     )
+with col3:
+    #Roman button
+    st.markdown("""
+<style>
+.stCheckbox {
+    transform: scale(1.3);
+    transform-origin: left center;
+}
+</style>
+""", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 20px;'></div>", unsafe_allow_html=True)
+    
+    is_checked = st.checkbox("Roman")
 
 # Text input
 text = st.text_area(
@@ -168,10 +181,24 @@ if st.button("Translate"):
             'target_language': target_language,
             'query': text
         })
-       
+final_result = st.session_state.result  
+roman_prompt = PromptTemplate(
+    template="""You are an expert transliteration engine. Convert the given sentence from its original language into **Roman script**, using English (Latin) characters. Preserve the original language, pronunciation, meaning, and natural writing style. Do not translate the sentence.
+    <input>
+    <target_language>{target_language}</target_language>
+    <sentence>{sentence}</sentence>
+    </input>
+
+    <output>
+    Return only the romanized sentence. No explanations, translations, or additional text.
+    </output>""")
+if is_checked:
+    chain_roman = roman_prompt | model2 | parser
+    final_result = chain_roman.invoke({'target_language':target_language ,'sentence':final_result})
+
 st.text_area(
     "Translated Text",
-    value=st.session_state.result,
+    value=final_result,
     height=100
 )
     
